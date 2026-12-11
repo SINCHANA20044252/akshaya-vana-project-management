@@ -94,6 +94,4 @@ Open http://127.0.0.1:8000 and log in with the credentials above. Run tests with
 - **Mobile polish** for field officers (offline use, camera-first report form).
 - **Richer filters** in user management and the audit log.
 
-## AI disclosure
 
-This project was built with AI assistance (Claude). I reviewed the code and can explain the data model, the permission checks, and how progress is calculated.
