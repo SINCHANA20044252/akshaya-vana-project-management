@@ -1,0 +1,5 @@
+{% extends 'base_auth.html' %}{% block form %}<h1>Welcome back</h1><p class="lead">Sign in to continue with your environmental projects.</p>
+{% if form.non_field_errors %}<div class="msg error" role="alert">{{ form.non_field_errors.0 }}</div>{% endif %}
+<form method="post" novalidate>{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">{% include '_field.html' with f=form.username %}{% include '_field.html' with f=form.password %}
+<div class="between"><label class="check"><input type="checkbox" name="remember_me"> Keep me signed in</label><a href="{% url 'password_reset' %}">Forgot password?</a></div><button class="btn block">Sign in</button></form>
+<p class="alt">New here? <a href="{% url 'signup' %}">Create an account</a></p>{% endblock %}

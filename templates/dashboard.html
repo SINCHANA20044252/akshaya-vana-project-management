@@ -1,0 +1,25 @@
+{% extends 'base.html' %}{% block content %}<div class="pagehead"><div><h1>Welcome, {{ user.first_name|default:user.username }}</h1><p class="muted">Where your projects stand today.</p></div></div><div class="grid kpis" id="kpis"><p class="muted">Loading…</p></div>
+<div class="grid"><div class="card"><h2>Progress by project (%)</h2><canvas id="c1"></canvas></div><div class="card"><h2>Projects by status</h2><canvas id="c2"></canvas></div>
+<div class="card"><h2>By category</h2><canvas id="c4"></canvas></div><div class="card"><h2>By state</h2><canvas id="c5"></canvas></div>
+<div class="card"><h2>Field updates per month</h2><canvas id="c3"></canvas></div><div class="card"><h2>Needs attention</h2><ul class="list" id="att"></ul><h2 style="margin-top:1rem">Deadlines in 30 days</h2><ul class="list" id="dl"></ul></div>
+<div class="card"><h2>Top performing</h2><ul class="list" id="top"></ul><h2 style="margin-top:1rem">Recently created</h2><ul class="list" id="newp"></ul></div><div class="card"><h2>Recent field activity</h2><ul class="list" id="rec"></ul></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const COL=['#17372b','#6f8f72','#7a5c32','#b9c7b4','#a2542f','#4f6f7a','#c9b27c'],$=i=>document.getElementById(i);
+function el(t,txt,cls){const e=document.createElement(t);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e}  // textContent only: no untrusted HTML
+function fill(id,items,build,empty){const u=$(id);u.replaceChildren();if(!items.length){u.append(el('li',empty,'muted'));return}items.forEach(i=>u.append(build(i)))}
+function link(p,sub){const li=el('li'),a=el('a',p.name);a.href='/projects/'+Number(p.id)+'/';li.append(a);if(sub)li.append(el('div',sub,'muted'));return li}
+fetch('/api/dashboard/').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+ const k=d.kpi,box=$('kpis');box.replaceChildren();
+ [['Projects',k.projects],['Active',k.active],['Completed',k.completed],['Planned',k.planned],['Avg. completion',k.overall+'%'],['Need attention',k.attention],...d.impact.map(i=>[i.unit+' logged',i.total.toLocaleString()])].forEach(([l,v])=>{const c=el('div',undefined,'kpi');c.append(el('b',v),el('span',l,'muted'));box.append(c)});
+ const bar=(id,o,c)=>new Chart($(id),{type:'bar',data:{labels:Object.keys(o),datasets:[{data:Object.values(o),backgroundColor:c}]},options:{plugins:{legend:{display:false}},scales:{y:{ticks:{precision:0}}}}});
+ new Chart($('c1'),{type:'bar',data:{labels:d.by_project.map(x=>x.name),datasets:[{data:d.by_project.map(x=>x.pct),backgroundColor:COL[0]}]},options:{indexAxis:'y',plugins:{legend:{display:false}}}});
+ new Chart($('c2'),{type:'doughnut',data:{labels:Object.keys(d.status),datasets:[{data:Object.values(d.status),backgroundColor:COL}]}});
+ new Chart($('c4'),{type:'doughnut',data:{labels:Object.keys(d.by_type),datasets:[{data:Object.values(d.by_type),backgroundColor:COL}]}});bar('c5',d.by_state,COL[1]);
+ new Chart($('c3'),{type:'line',data:{labels:d.monthly.map(x=>x.month),datasets:[{data:d.monthly.map(x=>x.n),borderColor:COL[1],tension:.2}]},options:{plugins:{legend:{display:false}},scales:{y:{ticks:{precision:0}}}}});
+ fill('att',d.attention,a=>link(a,a.overdue?'Past end date':a.pct+'% done, '+a.elapsed+'% of time used'),'Every active project is on pace.');
+ fill('dl',d.deadlines,a=>link(a,'Ends '+a.end+' · '+a.pct+'% done'),'No deadlines coming up.');
+ fill('top',d.top,a=>link(a,a.pct+'% complete'),'No projects yet.');fill('newp',d.recent_projects,a=>link(a),'No projects yet.');
+ fill('rec',d.recent,r=>{const li=el('li',r.text);li.append(el('div',r.by+', '+r.date,'muted'));return li},'No field activity yet.');
+}).catch(()=>{$('kpis').replaceChildren(el('p','Could not load dashboard data.','msg error'))});
+</script>{% endblock %}

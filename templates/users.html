@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block content %}<div class="pagehead"><div><h1>Users</h1><p class="muted">New sign-ups start as inactive Viewers. Approve them and choose a role here.</p></div></div>
+<div class="tablewrap"><table class="table"><thead><tr><th>Person</th><th>Joined</th><th>Status</th><th>Role and access</th></tr></thead><tbody>
+{% for x in rows %}<tr><td>{{ x.u.get_full_name|default:x.u.username }}<div class="muted">@{{ x.u.username }}{% if x.u.email %} · {{ x.u.email }}{% endif %}</div></td><td>{{ x.u.date_joined|date:"j M Y" }}</td>
+<td>{% if x.u.is_active %}<span class="tag">Active</span>{% else %}<span class="tag pending">Awaiting approval</span>{% endif %}</td>
+<td>{% if x.u == user %}<span class="muted">This is you</span>{% elif x.u.is_superuser %}<span class="muted">Superuser (managed in Django admin)</span>{% else %}<form method="post" action="{% url 'user_update' x.u.pk %}">{% csrf_token %}
+<select name="role" aria-label="Role for {{ x.u.username }}">{% for v,l in roles %}<option value="{{ v }}" {% if v == x.role %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+<label><input type="checkbox" name="active" {% if x.u.is_active %}checked{% endif %}> Active</label><button class="btn ghost">Save</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<div class="row" style="margin-top:1rem">{% if page.has_previous %}<a class="btn ghost" href="?page={{ page.previous_page_number }}">Previous</a>{% endif %}{% if page.has_next %}<a class="btn ghost" href="?page={{ page.next_page_number }}">Next</a>{% endif %}</div>{% endblock %}

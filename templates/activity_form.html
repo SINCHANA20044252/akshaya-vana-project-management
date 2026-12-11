@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block content %}<div class="pagehead"><div><h1>{% if r %}Edit report #{{ r.pk }}{% else %}Submit field activity report{% endif %}</h1>
+{% if r.status == 'rejected' %}<p class="muted">Rejected: {{ r.review_note }}. Fix the problem and save to send it for review again.</p>{% endif %}</div></div>
+{% for e in errors %}<div class="msg error" role="alert">{{ e }}</div>{% endfor %}
+<form method="post" enctype="multipart/form-data" class="card stack" style="max-width:640px">{% csrf_token %}{{ form.as_p }}
+{% if r %}<h2>Current photos</h2><div class="grid" style="margin-bottom:1rem">{% for ph in r.photos.all %}<div><img class="ev" src="{% url 'photo' ph.pk %}" alt="{{ ph.get_kind_display }} photo" loading="lazy"><label><input type="checkbox" name="remove" value="{{ ph.pk }}"> Remove this {{ ph.get_kind_display|lower }} photo</label></div>{% endfor %}</div>{% endif %}
+<p><label>{% if r %}Add{% endif %} Before photos<input type="file" name="before" accept="image/jpeg,image/png,image/webp" multiple></label></p><p><label>{% if r %}Add{% endif %} After photos<input type="file" name="after" accept="image/jpeg,image/png,image/webp" multiple></label></p>
+<p><label>{% if r %}Add{% endif %} Supporting evidence (images)<input type="file" name="other" accept="image/jpeg,image/png,image/webp" multiple></label></p><p class="muted">JPG, PNG or WebP, max 5 MB each, up to 8 photos in total.</p>
+<button class="btn">{% if r %}Save changes{% else %}Submit for review{% endif %}</button> <a class="btn ghost" href="{% if r %}{% url 'activity_detail' r.pk %}{% else %}{% url 'activity' %}{% endif %}">Cancel</a></form>{% endblock %}

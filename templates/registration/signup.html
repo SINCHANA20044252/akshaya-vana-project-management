@@ -1,0 +1,7 @@
+{% extends 'base_auth.html' %}{% block title %}Create account{% endblock %}{% block form %}<h1>Create your account</h1><p class="lead">Join to follow project progress. New accounts start as Viewers and are approved by an administrator.</p>
+<form method="post" novalidate>{% csrf_token %}{% include '_field.html' with f=form.full_name %}{% include '_field.html' with f=form.username %}{% include '_field.html' with f=form.email %}
+{% include '_field.html' with f=form.password1 nohelp=True %}<ul class="rules" id="rules" aria-live="polite"><li data-r="len">At least 8 characters</li><li data-r="num">Not only numbers</li><li data-r="match">Both passwords match</li></ul>
+<div style="height:.8rem"></div>{% include '_field.html' with f=form.password2 %}<button class="btn block">Create account</button></form><p class="alt">Already have an account? <a href="{% url 'login' %}">Sign in</a></p>{% endblock %}
+{% block script %}<script>const a=document.getElementById('id_password1'),b=document.getElementById('id_password2');
+function chk(){const v=a.value,r={len:v.length>=8,num:v.length>0&&!/^\d+$/.test(v),match:v.length>0&&v===b.value};document.querySelectorAll('#rules li').forEach(li=>li.classList.toggle('ok',r[li.dataset.r]))}
+a.addEventListener('input',chk);b.addEventListener('input',chk);chk();</script>{% endblock %}

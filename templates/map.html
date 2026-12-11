@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% block content %}<div class="pagehead"><div><h1>Project locations</h1></div></div>
+<form class="filters" method="get"><select name="state" aria-label="State"><option value="">All states</option>{% for s in states %}<option {% if s == g.state %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+<input name="district" value="{{ g.district }}" placeholder="District" aria-label="District"><select name="type" aria-label="Category"><option value="">All categories</option>{% for v,l in cats %}<option value="{{ v }}" {% if v == g.type %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+<select name="status" aria-label="Status"><option value="">All statuses</option>{% for v,l in statuses %}<option value="{{ v }}" {% if v == g.status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select><button class="btn">Filter</button></form>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"><div id="map" class="card" style="height:62vh;min-height:320px;padding:0"></div>
+<p class="muted">Forest = active, slate = completed, ochre = planned, grey = on hold. Coordinates are entered by project managers on the project form.</p><div id="missing"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const map=L.map('map').setView([20.6,78.9],5);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{referrerPolicy:'strict-origin-when-cross-origin',maxZoom:18,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+const C={active:'#17372b',completed:'#4f6f7a',planned:'#7a5c32',on_hold:'#8a948d'};
+function el(t,txt){const e=document.createElement(t);if(txt!==undefined)e.textContent=txt;return e}
+fetch('/api/map/'+location.search).then(r=>r.json()).then(d=>{
+ const pts=d.projects.map(p=>{const m=L.circleMarker([p.lat,p.lng],{radius:10,color:'#fff',weight:2,fillColor:C[p.status]||'#555',fillOpacity:.95}).addTo(map);
+  const box=document.createElement('div'),a=el('a',p.name);a.href='/projects/'+Number(p.id)+'/';box.append(a,el('div',p.type),el('div',p.status.replace('_',' ')+' · '+p.pct+'% complete'),el('div',p.district));m.bindPopup(box);return [p.lat,p.lng]});
+ if(pts.length)map.fitBounds(pts,{padding:[40,40],maxZoom:10});
+ const box=document.getElementById('missing');
+ if(d.missing.length){box.append(el('h2','Projects without coordinates'));const u=el('ul');u.className='list';d.missing.forEach(p=>{const li=el('li'),a=el('a',p.name);a.href='/projects/'+Number(p.id)+'/';li.append(a);u.append(li)});box.append(u)}
+});
+</script>{% endblock %}

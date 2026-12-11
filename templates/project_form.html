@@ -1,0 +1,2 @@
+{% extends 'base.html' %}{% block content %}<h1>{% if p %}Edit {{ p.name }}{% else %}New project{% endif %}</h1>
+<form method="post" class="card stack" style="max-width:560px">{% csrf_token %}{{ form.as_p }}<button class="btn">Save project</button> <a class="btn ghost" href="{% url 'projects' %}">Cancel</a></form>{% endblock %}

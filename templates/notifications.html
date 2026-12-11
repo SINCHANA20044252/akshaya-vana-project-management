@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block content %}<div class="pagehead"><div><h1>Notifications</h1><p class="muted">Updates about your projects, reports and account.</p></div>
+<form method="post" action="{% url 'notification_read_all' %}">{% csrf_token %}<button class="btn ghost">Mark all as read</button></form></div>
+{% if not page %}<div class="empty">Nothing here yet. You will see new reports, review decisions, assignments and deadlines here.</div>{% else %}<div class="tablewrap"><ul class="list nlist" style="padding:0 1rem">
+{% for n in page %}<li class="{% if not n.read_at %}unread{% endif %}"><div><a href="{% url 'notification_go' n.pk %}">{{ n.message }}</a><div class="muted" title="{{ n.created|date:'j M Y H:i' }}">{{ n.created|timesince }} ago · {{ n.created|date:"j M Y, H:i" }}</div></div>
+{% if not n.read_at %}<form method="post" action="{% url 'notification_read' n.pk %}">{% csrf_token %}<button class="btn ghost">Mark read</button></form>{% endif %}</li>{% endfor %}</ul></div>{% endif %}
+<div class="row" style="margin-top:1rem">{% if page.has_previous %}<a class="btn ghost" href="?page={{ page.previous_page_number }}">Newer</a>{% endif %}{% if page.has_next %}<a class="btn ghost" href="?page={{ page.next_page_number }}">Older</a>{% endif %}</div>{% endblock %}

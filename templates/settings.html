@@ -1,0 +1,2 @@
+{% extends 'base.html' %}{% block content %}<div class="pagehead"><div><h1>Settings</h1><p class="muted">{{ user.get_full_name|default:user.username }} · {{ user.email|default:"no email on file" }} · {{ role_label }}</p></div></div>
+<form method="post" class="card stack" style="max-width:460px"><h2>Change password</h2>{% csrf_token %}{{ form.as_p }}<button class="btn">Update password</button></form>{% endblock %}

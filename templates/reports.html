@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block content %}<div class="pagehead"><h1>Reports &amp; exports</h1></div>
+<form class="filters" method="get"><input name="state" value="{{ g.state }}" placeholder="State" aria-label="State"><input name="district" value="{{ g.district }}" placeholder="District" aria-label="District">
+<select name="type" aria-label="Category"><option value="">All categories</option>{% for v,l in cats %}<option value="{{ v }}" {% if v == g.type %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+<select name="status" aria-label="Status"><option value="">All statuses</option>{% for v,l in statuses %}<option value="{{ v }}" {% if v == g.status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+<label class="muted">From <input type="date" name="date_from" value="{{ g.date_from }}"></label><label class="muted">To <input type="date" name="date_to" value="{{ g.date_to }}"></label><button class="btn">Apply</button></form>
+<div class="card" style="margin-bottom:1rem"><h2>Summary</h2><p>{{ count }} project(s), {{ entries }} progress entries in range. Totals are per unit and never mixed:</p>
+<ul class="list">{% for i in impact %}<li><b>{{ i.t }}</b> {{ i.project__unit }}</li>{% empty %}<li class="muted">No progress entries match these filters.</li>{% endfor %}</ul></div>
+<a class="btn" href="?{% if query %}{{ query }}&{% endif %}download=projects">Download projects CSV</a> <a class="btn ghost" href="?{% if query %}{{ query }}&{% endif %}download=progress">Download progress CSV</a>{% endblock %}
